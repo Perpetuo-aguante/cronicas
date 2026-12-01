@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icono/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/icono/apple-touch-icon.png">
-<meta name="description" content="Convocatoria permanente de Perpetuo para crónicas de largo aliento. Aplica con tu idea: no necesitas tener el texto escrito.">
+<meta name="description" content="La convocatoria de crónicas de Perpetuo abre de nuevo en febrero. Déjanos tu correo y te avisamos.">
 <meta property="og:title" content="Aplica con tu crónica · Perpetuo">
 <meta property="og:description" content="Cuéntanos qué historia quieres contar, por qué ahora y qué quedará de ella en cien años.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -215,6 +215,29 @@ main{ position:relative; z-index:1; max-width:1040px; margin:0 auto; padding:32p
 .senderr b{ color:var(--rojo); }
 .senderr a{ font-weight:700; }
 
+/* convocatoria cerrada: el anuncio ocupa la hoja (quita la clase "cerrada" de #sheet para reabrir) */
+.aviso{ display:none; position:relative; padding:64px 48px 60px; overflow:hidden; }
+.sheet.cerrada .aviso{ display:grid; grid-template-columns:1fr 150px; gap:0 40px; align-items:start; }
+.sheet.cerrada .run, .sheet.cerrada .peek, .sheet.cerrada form, .sheet.cerrada .done{ display:none!important; }
+.aviso .kicker{ color:var(--rojo); }
+.aviso h2{ margin:12px 0 0; font-size:clamp(30px,4.6vw,48px); line-height:1.02; font-weight:900; letter-spacing:-.045em; max-width:16ch; }
+.aviso p.sub{ margin:18px 0 0; font-size:18px; line-height:1.5; max-width:46ch; }
+.aviso form.lista{ display:flex!important; flex-wrap:wrap; gap:12px; margin:28px 0 0; max-width:560px; }
+.aviso .lista .input{ flex:1 1 260px; width:auto; }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.aviso .lista .trampa{ position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+.aviso .msg{ margin:12px 0 0; font-size:15px; min-height:1.5em; }
+.aviso .msg.bad{ color:var(--rojo); font-weight:600; }
+.aviso .gracias{ display:none; margin:28px 0 0; padding:16px 18px; background:var(--papel-2); border-left:3px solid var(--lima); font-size:17px; max-width:46ch; }
+.aviso.listo form.lista, .aviso.listo .msg{ display:none!important; }
+.aviso.listo .gracias{ display:block; animation:aparece .5s var(--ease-out); }
+.aviso .personaje{ width:150px; height:auto; animation:respira 3s ease-in-out infinite; transform-origin:50% 100%; filter:drop-shadow(0 10px 14px rgba(0,0,0,.18)); }
+@media (max-width:720px){
+  .aviso{ padding:40px 20px 40px; }
+  .sheet.cerrada .aviso{ grid-template-columns:1fr; }
+  .aviso .personaje{ grid-row:1; width:92px; margin-bottom:12px; }
+}
+
 /* recibido */
 .done{ display:none; position:relative; padding:72px 48px 64px; text-align:center; overflow:hidden; }
 .sheet.sent form, .sheet.sent .run nav, .sheet.sent .run b em{ display:none; }
@@ -325,7 +348,24 @@ footer a{ color:var(--papel); }
     </dl>
   </section>
 
-  <div class="sheet" id="sheet">
+  <div class="sheet cerrada" id="sheet">
+    <section class="aviso" id="aviso" aria-labelledby="hAviso">
+      <div>
+        <p class="kicker">Convocatoria cerrada</p>
+        <h2 id="hAviso">En este momento, no recibimos propuestas de crónicas.</h2>
+        <p class="sub">Abriremos una nueva convocatoria en febrero. Si quisieras recibir una notificación cuando abramos la convocatoria, déjanos tu correo.</p>
+        <form class="lista" id="lista" novalidate>
+          <label class="sr" for="listaCorreo">Tu correo</label>
+          <input class="input" id="listaCorreo" name="correo" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" required>
+          <input class="trampa" name="sitio" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn" type="submit" id="listaBtn">Avísame <span class="fl">→</span></button>
+        </form>
+        <p class="msg" id="listaMsg" role="status" aria-live="polite"></p>
+        <p class="gracias" id="listaGracias" role="status">Listo. Te escribiremos a <b id="listaMail"></b> en cuanto abramos la convocatoria.</p>
+      </div>
+      <img class="personaje" src="assets/punto_lentes.png" alt="">
+    </section>
+
     <div class="run">
       <b>Aplicación<em id="cuenta"></em></b>
       <nav aria-hidden="true"><span class="on" data-run="blkA">01 Tú</span><span data-run="blkB">02 La idea</span><span data-run="blkC">03 Tu escritura</span></nav>
@@ -921,6 +961,27 @@ function borrar(){ try { localStorage.removeItem(CONFIG.CLAVE_LOCAL); } catch {}
   $("#susNo").classList.toggle("on", val("suscrito") === "no");
 })();
 medir(); avance();
+</script>
+<script>
+// Lista de espera mientras la convocatoria está cerrada → n8n «Crónicas · Lista de espera» (Notion + #estelares)
+(() => {
+  const URL_LISTA = "https://esperpetuo.app.n8n.cloud/webhook/cronicas-aviso";
+  const f = document.getElementById("lista"); if (!f) return;
+  const inp = document.getElementById("listaCorreo"), btn = document.getElementById("listaBtn"),
+        msg = document.getElementById("listaMsg"), aviso = document.getElementById("aviso");
+  const decir = (t, mal) => { msg.textContent = t; msg.classList.toggle("bad", !!mal); };
+  f.addEventListener("submit", e => {
+    e.preventDefault();
+    const correo = inp.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) { decir("Revisa tu correo: parece que le falta algo.", true); inp.focus(); return; }
+    btn.disabled = true; decir("Enviando…");
+    const datos = new URLSearchParams({ correo, sitio: f.sitio.value });
+    fetch(URL_LISTA, { method: "POST", body: datos })
+      .then(r => { if (!r.ok) throw new Error(r.status); })
+      .then(() => { document.getElementById("listaMail").textContent = correo; aviso.classList.add("listo"); })
+      .catch(() => { btn.disabled = false; decir("No pudimos guardar tu correo. Inténtalo otra vez o escríbenos a general@perpetuo.global.", true); });
+  });
+})();
 </script>
 </body>
 </html>

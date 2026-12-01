@@ -6,6 +6,11 @@ Página para que las personas apliquen con ideas de crónica para El estelar. Pe
 - `index.html`: toda la página (HTML, CSS y JS en un solo archivo, sin paso de compilación). Misma base visual que Escribe (azul con hoja de papel), con animación: el titular entra palabra por palabra, la Exclamación cruza la portada, la hoja sube, los bloques aparecen al hacer scroll, la línea roja de la cabeza avanza con lo que se llena, palomitas en cada campo bien lleno, un personaje se asoma junto a la parte que estás llenando (solo en pantallas anchas) y confeti al enviar. Todo se apaga con «reducir movimiento».
 - `assets/`: logo, personajes y stickers de `videos/brand/stickers` (lápiz, lentes, lupa, corre, piensa) y `partes/` con la Exclamación por piezas.
 
+## Convocatoria cerrada (desde diciembre 2026)
+`#sheet` lleva la clase `cerrada`: en lugar del formulario aparece el anuncio «En este momento, no recibimos propuestas de crónicas. Abriremos una nueva convocatoria en febrero…» con un campo de correo. El formulario sigue en el HTML; **para reabrir la convocatoria, quita la clase `cerrada`** de `<div class="sheet cerrada" id="sheet">`.
+
+El correo se manda (`application/x-www-form-urlencoded`: `correo`, `sitio` = honeypot vacío) a `https://esperpetuo.app.n8n.cloud/webhook/cronicas-aviso`, workflow **«Crónicas · Lista de espera (webhook → Notion + #estelares)»** (`WVIPKLRxtJRK1e6n`): guarda una fila en **Lista de espera · Convocatoria de Crónicas** (Notion, dentro de Estelares) y avisa en **#estelares**. Si Notion falla, igual avisa en Slack para agregarlo a mano. La integración «n8n - perpetuo» necesita acceso a esa base.
+
 ## Contenido
 - **Portada:** solo el titular «Convocatoria de Crónicas» y cuatro datos (250 USD por texto, principios de 2027, cualquier país, una idea y textos tuyos). La Exclamación está armada por piezas (`assets/partes`, las mismas de eventos): entra corriendo, frena, salta, luego respira, saluda cada tanto y brinca al darle clic.
 - **01 Tú:** nombre completo, país de residencia, correo, WhatsApp (opcional) y «¿Ya estás suscrito a Perpetuo?» (si dice que no, aparece el enlace a perpetuo.substack.com).
